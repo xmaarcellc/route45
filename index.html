@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#1c0f22;--deep:#120916;--ink:#fbeef2;--soft:#d9bfcb;--rose:#ff6f91;--gold:#ffd27a;--card:#2a1732}
-#snow{position:fixed;inset:0;z-index:15;opacity:.3;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}
+#snow{position:fixed;left:0;top:0;z-index:15;opacity:.3;width:100%;height:100vh;height:100lvh;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:21px/1.4 VT323,ui-monospace,monospace;overflow-x:clip}
@@ -390,7 +390,7 @@ yes.addEventListener("click",()=>{
   setup();
   let last=0,run=false;
   function loop(now){if(!run)return;if(now-last>900){if(last)step(now/1000);last=now}draw(now);requestAnimationFrame(loop)}
-  addEventListener("resize",()=>{setup();draw(performance.now())});
+  let pw=innerWidth;addEventListener("resize",()=>{if(Math.abs(innerWidth-pw)<2)return;pw=innerWidth;setup();draw(performance.now())});
   if(still)draw(0);
   else new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!run){run=true;requestAnimationFrame(loop)}else if(!v)run=false}).observe(cv);
 }
@@ -401,13 +401,14 @@ yes.addEventListener("click",()=>{
   const SPR=[["..#..","#.#.#",".###.","#.#.#","..#.."],["...#...",".#.#.#.","..###..","###.###","..###..",".#.#.#.","...#..."],[".#.","###",".#."]];
   const COL=["#4f8fe8","#6aa8ff","#9cc8ff","#3d7fe0"];
   let F=[],run=false,last=0;
-  function size(){cv.width=Math.ceil(innerWidth/Z);cv.height=Math.ceil(innerHeight/Z);
+  function size(){cv.width=Math.ceil(cv.clientWidth/Z);cv.height=Math.ceil(cv.clientHeight/Z);
     F=Array.from({length:Math.round(cv.width*cv.height/520)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,v:3+Math.random()*7,ph:Math.random()*6,s:SPR[Math.random()*3|0],c:COL[Math.random()*4|0]}))}
   function draw(){c.clearRect(0,0,cv.width,cv.height);F.forEach(f=>{c.fillStyle=f.c;const x=Math.round(f.x+Math.sin(f.ph)*3),y=Math.round(f.y);f.s.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==="#")c.fillRect(x+i,y+j,1,1)})})}
   function tick(now){if(!run)return;const dt=Math.min(.05,(now-(last||now))/1000);last=now;
     F.forEach(f=>{f.y+=f.v*dt;f.ph+=dt*.8;if(f.y>cv.height){f.y=-8;f.x=Math.random()*cv.width}});draw();requestAnimationFrame(tick)}
   size();draw();
-  addEventListener("resize",()=>{size();draw()});
+  // only rebuild when the width really changes (phone toolbars showing/hiding change the height while scrolling)
+  let lw=innerWidth;addEventListener("resize",()=>{if(Math.abs(innerWidth-lw)<2)return;lw=innerWidth;size();draw()});
   const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(!still){run=true;requestAnimationFrame(tick)}
 }
